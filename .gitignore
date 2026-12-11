@@ -53,3 +53,17 @@ dkms.conf
 
 # debug information files
 *.dwo
+# Build artifacts
+/build/
+/bin/
+
+# Local editor settings
+.vscode/
+
+# Runtime logs and recorded vehicle data
+/logs/
+/recordings/
+*.log
+
+# Local configuration
+.env
