@@ -67,3 +67,6 @@ dkms.conf
 
 # Local configuration
 .env
+
+# Application executable
+/dashboard
