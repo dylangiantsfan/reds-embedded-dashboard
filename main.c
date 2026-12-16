@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 
 int main(int argc, char *argv[]){
 
@@ -22,8 +23,8 @@ int main(int argc, char *argv[]){
     printf("File descriptor %d was opened!\n",fd);
 
 
-    char buffer[64] = "ATI\r";
-    size_t length=strlen(buffer);
+    char writeBuffer[5] = "ATI\r";
+    size_t length=strlen(writeBuffer);
     ssize_t bytesWritten=0;
     size_t totalWritten=0;
 
@@ -31,7 +32,7 @@ int main(int argc, char *argv[]){
     // write can be interrupted before reading all
     // requested bytes.
     while(totalWritten!=length){
-        bytesWritten=write(fd,buffer+totalWritten,length-totalWritten);
+        bytesWritten=write(fd,writeBuffer+totalWritten,length-totalWritten);
         if(bytesWritten==-1){
             perror("Write failure!");
             close(fd);
@@ -45,7 +46,55 @@ int main(int argc, char *argv[]){
         }
         totalWritten+=bytesWritten;
     }
+
     printf("%zu bytes were written!\n",totalWritten);
+
+    char readBuffer[256];
+    size_t totalRead=0;
+    ssize_t bytesRead=0;
+    bool found=false;
+
+    while(true){
+        // Reserve one byte so we can add a null 
+        // terminator at the end
+        bytesRead=read(fd,readBuffer+totalRead,(sizeof(readBuffer)-1)-totalRead);
+
+        if(bytesRead==-1){
+            perror("Read failure!");
+            close(fd);
+            return EXIT_FAILURE;
+        }
+
+        if(bytesRead==0){
+            fprintf(stderr,"Something went wrong, read returned 0 bytes\n");
+            close(fd);
+            return EXIT_FAILURE;
+        }
+        
+        // memchr only searches the newly received bytes, so we don't have
+        // to search the entire buffer on every read
+        if(memchr(readBuffer+totalRead,'>',bytesRead)!=NULL){
+            found=true;
+        }
+
+        totalRead+=bytesRead;
+
+        if(found){
+            break;
+        }
+
+        if(totalRead==sizeof(readBuffer)-1){
+            fprintf(stderr,"Something went wrong, the > character was"
+            " not encountered in the response\n");
+            close(fd);
+            return EXIT_FAILURE;
+        }
+
+    }
+
+    readBuffer[totalRead]='\0';
+    printf("Response: %s\n",readBuffer);
+
     if(close(fd)==-1){
         perror("Close failure!");
         return EXIT_FAILURE;
