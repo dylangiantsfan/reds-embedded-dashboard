@@ -35,8 +35,8 @@ Originally inspired by my 2025 CFMOTO 450CL-C motorcycle, the application aims t
 
 ## Development Roadmap
 
-- [ ] Phase 0 — Development environment setup
-- [ ] Phase 1 — Hardware communication and feasibility
+- [x] Phase 0 — Development environment setup
+- [x] Phase 1 — Hardware communication and feasibility
 - [ ] Phase 2 — Basic OBD-II reader
 - [ ] Phase 3 — Continuous data acquisition
 - [ ] Phase 4 — Graphical dashboard
